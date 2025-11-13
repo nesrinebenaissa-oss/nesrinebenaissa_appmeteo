@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Météo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="main-container">
+  <header class="input-container">
+    <h1>App Météo</h1>
+    <div id="search-ville">
+      <button id="geolocation">geolocation</button>
+      <label for="ville">Ville :</label>
+      <input id="ville" type="text" placeholder="Entrer une ville">
+      <button id="search">Rechercher</button>
+      <div id="erreurVille"></div>
+      <button id="clear-btn">Effacer favoris</button>
+    </div>
+  </header>
+    <section id="weather-info">
+      <p id="temperature">-- °C</p>
+      <span id="weather-icon"></span>
+      <p id="nom-ville">Ville</p>
+      <p id="feels_like">-- °C</p>
+      <p id="temp-today">Max/Min : -- / --</p>
+      <div class="info_sup">
+        <div class="box" id="humidity-box">
+          <h4>💧 Humidité</h4>
+          <p id="humidity">--%</p>
+        </div>
+         <div class="box" id="wind-box">
+          <h4>💨 Vent</h4>
+          <p id="vent">-- m/s</p>
+        </div>
+        <div class="box" id="uv-box">
+          <h4>☀️ Indice UV</h4>
+          <p id="UV-index">--</p>
+        </div>
+        <div class="box" id="sunrise-box">
+          <h4>🌅 Lever</h4>
+          <p id="sunrise">--</p>
+        </div>
+        <div class="box" id="sunset-box">
+          <h4>🌇 Coucher</h4>
+          <p id="sunset">--</p>
+        </div>
+      </div>
+    </section>
+
+    <aside id="city-list">
+      <h3>Villes favorites</h3>
+      <ul id="favorites">
+      </ul>
+    </aside>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
