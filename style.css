@@ -1,16 +1,76 @@
 body{
-    color: #fff;
-    background-repeat: no-repeat;
-    min-height: 100vh;
-    background-size: cover;
-    font-family: Arial, Helvetica, sans-serif;
-    background:linear-gradient(180deg,rgb(72, 175, 253),rgb(158, 213, 250))
+  color: #fff;
+  background-repeat: no-repeat;
+  min-height: 100vh;
+  background-size: cover;
+  font-family: Arial, Helvetica, sans-serif;
+  background:linear-gradient(180deg,rgb(72, 175, 253),rgb(158, 213, 250))
+}
+h3{
+  text-align: justify;
+}
+#search{
+  background:none;
+  border: none;
+  cursor: pointer;
+  position: absolute;
+  transform: translate(-100%, 15%);
+  color:#fff;
+}
+#clear-btn{
+  border:1px solid #ccc;
+  flex:1;
+  border-radius: 6px;
+  min-width: 200px;
+  min-height: 25px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+#geolocation{
+  background:none;
+  border:none;
+  color:#fff;
+  font-size: 20px;
+  cursor: pointer;
+  position: absolute;
+  transform: translateY(20%);
 }
 .main-container{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+#ville{
+  background: transparent;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  flex: 1;
+  min-width: 200px;
+  min-height: 30px;
+  text-align: ;
+}
+#temperature{
+  font-size: 3rem;
+  margin: 20px;
+  font-weight: bold;
+}
+#weather-icon{
+  font-size: 4rem;
+  display: block;
+  margin: 10px 0;
+}
+#nom-ville{
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+#feels_like,#temp-today{
+  font-size: 1.1rem;
 }
 .info_sup {
   display: flex;
@@ -19,7 +79,6 @@ body{
   gap: 15px;
   margin-top: 20px;
 }
-
 .box {
   background: rgba(255, 255, 255, 0.15);
   border-radius: 10px;
@@ -28,12 +87,10 @@ body{
   box-shadow: 0 2px 6px rgba(0,0,0,0.2);
   min-width: 120px;
 }
-
 .box h4 {
   margin: 0;
   font-size: 1rem;
 }
-
 .box p {
   margin: 5px 0 0;
   font-size: 1.1rem;

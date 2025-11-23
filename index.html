@@ -5,26 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>App Météo</title>
   <link rel="stylesheet" href="style.css">
+  <!-- IMPORT GOOGLE ICONS-->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=search" />
 </head>
 <body>
+  <!-- Sidebar Navigator -->
+<aside class="sidebar">
+  <!-- titre  -->
+  <div class="sidebar-header">
+    <h2>Météo App</h2>
+  </div>
+  <!-- recherche -->
+  <div class="search-box">
+    <button id="geolocation">
+      <i class="fa-solid fa-location-dot"></i>
+    </button>
+    <input id="ville" type="text" placeholder="Entrer une ville">
+    <button id="search">
+      <span class="material-symbols-outlined">
+        search
+      </span>
+    </button>
+  </div>
+  <div id="erreurVille"></div>
+  <!-- histrique de la recherche -->
+  <div class="history-section">
+    <h3>Historique</h3>
+    <ul id="history">
+      <!-- JS ajoute les villes  -->
+    </ul>
+  </div>
+    <button id="clear-btn">clear history</button>
+  </div>
+</aside>
   <main class="main-container">
-  <header class="input-container">
-    <h1>App Météo</h1>
-    <div id="search-ville">
-      <button id="geolocation">geolocation</button>
-      <label for="ville">Ville :</label>
-      <input id="ville" type="text" placeholder="Entrer une ville">
-      <button id="search">Rechercher</button>
-      <div id="erreurVille"></div>
-      <button id="clear-btn">Effacer favoris</button>
-    </div>
-  </header>
     <section id="weather-info">
       <p id="temperature">-- °C</p>
       <span id="weather-icon"></span>
       <p id="nom-ville">Ville</p>
-      <p id="feels_like">-- °C</p>
-      <p id="temp-today">Max/Min : -- / --</p>
+      <p id="temp-today"> -- / -- </p>
       <div class="info_sup">
         <div class="box" id="humidity-box">
           <h4>💧 Humidité</h4>
@@ -34,9 +54,9 @@
           <h4>💨 Vent</h4>
           <p id="vent">-- m/s</p>
         </div>
-        <div class="box" id="uv-box">
-          <h4>☀️ Indice UV</h4>
-          <p id="UV-index">--</p>
+        <div class="box" id="visibility-box">
+          <h4>🌫️ Visibilité</h4>
+          <p id="visibility">--</p>
         </div>
         <div class="box" id="sunrise-box">
           <h4>🌅 Lever</h4>
@@ -48,12 +68,6 @@
         </div>
       </div>
     </section>
-
-    <aside id="city-list">
-      <h3>Villes favorites</h3>
-      <ul id="favorites">
-      </ul>
-    </aside>
   </main>
   <script src="script.js"></script>
 </body>
