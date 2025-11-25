@@ -4,7 +4,9 @@ body{
   min-height: 100vh;
   background-size: cover;
   font-family: Arial, Helvetica, sans-serif;
-  background:linear-gradient(180deg,rgb(72, 175, 253),rgb(158, 213, 250))
+  background:linear-gradient(180deg,rgb(72, 175, 253),rgb(158, 213, 250));
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 h3{
   text-align: justify;
@@ -25,7 +27,7 @@ h3{
   min-height: 25px;
   background: transparent;
   color: #fff;
-  font-size: 0.9rem;
+  font-size: 1rem;
   cursor: pointer;
 }
 #geolocation{
@@ -53,7 +55,7 @@ h3{
   flex: 1;
   min-width: 200px;
   min-height: 30px;
-  text-align: ;
+  text-align: center;
 }
 #temperature{
   font-size: 3rem;
@@ -80,7 +82,7 @@ h3{
   margin-top: 20px;
 }
 .box {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(28, 74, 96, 0.15);
   border-radius: 10px;
   padding: 10px 20px;
   text-align: center;
@@ -95,4 +97,30 @@ h3{
   margin: 5px 0 0;
   font-size: 1.1rem;
   font-weight: bold;
+}
+.history-item{
+  display: flex;
+  align-items: center;
+  align-items: center;
+  cursor: pointer;
+  margin: 4px 0;
+  border-radius: 5px;
+}
+.ville_historique{
+  margin-right: 10px;
+}
+.ville_historique:hover{
+  color:darkcyan;
+}
+.supprime_ville{
+  justify-items: left;
+  background: none;
+  border: none;
+  color: #fff ;
+  cursor: pointer;
+  font-size: 15px;
+
+}
+.supprime_ville:hover{
+  color: #f00;
 }

@@ -1,4 +1,7 @@
 let btnSearch = document.getElementById("search");
+let btnLocation = document.getElementById("geolocation");
+let btnClear = document.getElementById("clear-btn");
+//recherche en utilisant le nom de la ville saisie dans input ville
 btnSearch.addEventListener("click", () =>{
     let ville = document.getElementById("ville").value.trim();
     if(ville){
@@ -7,25 +10,113 @@ btnSearch.addEventListener("click", () =>{
         document.getElementById("erreurVille").textContent = "veuiller entrer une ville !";
     }
 });
+//chargement de l'historique au debut
+window.onload = () =>{
+  loadHistory();
+};
+//multi-ville
+function deleteFromHistory(index){
+  let history = JSON.parse(localStorage.getItem("history")) || [];
+  history.splice(index,1);//supprimer la ville par index
+  localStorage.setItem("history", JSON.stringify(history));
+  displayHistory();
+}
+function displayHistory(){
+  let history = JSON.parse(localStorage.getItem("history")) || [];
+  let histroyList = document.getElementById("history");
+  histroyList.innerHTML="";
+  history.forEach((ville, index) => {
+    let li = document.createElement("li");
+    li.className = "history-item";//pour manipuler en css
+    let villebtn = document.createElement("span");
+    villebtn.className = "ville_historique"
+    villebtn.textContent = ville;
+    villebtn.addEventListener("click", () =>{
+      fetchWeatherByCity(ville);
+    });
+    let supprimerbtn = document.createElement("button");
+    supprimerbtn.innerHTML = "✖";
+    supprimerbtn.className = "supprime_ville"
+    supprimerbtn.addEventListener("click", (e) =>{
+      e.stopPropagation();//eviter de supprimer la ville par clickant sur le nom de la ville
+      deleteFromHistory(index);
+    });
+    li.appendChild(villebtn);
+    li.appendChild(supprimerbtn);
+    histroyList.appendChild(li);
+  });
+}
+//sauvegarder dans l'historique
+function saveToHistory(ville){
+  let history = JSON.parse(localStorage.getItem("history")) || [];
+  //eviter les redoublements
+  if(!history.includes(ville)){
+    history.push(ville);
+    localStorage.setItem("history",JSON.stringify(history));
+    displayHistory();
+  }
+}
+function loadHistory() {
+    displayHistory();
+}
+//bouton pour effacer l'historique
+btnClear.addEventListener("click", () => {
+  localStorage.removeItem("history");
+  displayHistory();
+});
+
+//recherche en utilisant la  geolocalisation
+btnLocation.addEventListener("click", () => {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                let lat = position.coords.latitude;
+                let lon = position.coords.longitude;
+                fetchWeatherByLocation(lat, lon);
+            },
+            (error) => {
+                alert("Impossible d’obtenir votre position.");
+                console.error(error);
+            }
+        );
+    } else {
+        alert("La géolocalisation n’est pas supportée par ce navigateur.");
+    }
+});
+//fetch les donner de la meteo en utilisant le nom du ville 
 function fetchWeatherByCity(ville) {
     fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(ville)}&appid=a57cd3d5b0d27be07485abcb6ac09406&units=metric&lang=fr`)
         .then(res => {
             if (!res.ok) throw new Error("Ville non trouvée !");
             return res.json();
         })
-        .then(data => displayWeather(data))
+        .then(data => {
+          displayWeather(data);
+          saveToHistory(data.name);//sauvegarder dans l'historique
+        })
         .catch(error => {
             console.error(error);
             alert(error.message);
         });
 }
+//fetch les donner de la meteo en utilisant les coordonnées de la ville
+function fetchWeatherByLocation(lat, lon) {
+    fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=a57cd3d5b0d27be07485abcb6ac09406&units=metric&lang=fr`)
+        .then(res => res.json())
+        .then(data => displayWeather(data))
+        .catch(error => {
+            console.error(error);
+            alert("Erreur lors de la récupération de la météo.");
+        });
+}
 function displayWeather(data) {
     document.getElementById("temperature").textContent = Math.round(data.main.temp) + "°C";
-    document.getElementById("weather-icon").textContent = getWeatherEmoji(data.weather[0].main);
+    document.getElementById("weather-icon").innerHTML = `<img src="http://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png" alt="${data.weather[0].description}">`;
     document.getElementById("nom-ville").textContent = data.name;
-    document.getElementById("humidity").textContent = "Humidité : " + Math.round(data.main.humidity) + "%";
-    document.getElementById("vent").textContent = "Vent : " + Math.round(data.wind.speed) + " m/s";
-
+    document.getElementById("feels_like").textContent = " Ressentie : " + Math.round(data.main.feels_like) + "°C";
+    document.getElementById("humidity").textContent =  Math.round(data.main.humidity) + "%";
+    document.getElementById("vent").textContent = Math.round(data.wind.speed) + " m/s";
+    document.getElementById("pressure").textContent =  data.main.pressure + " hPa";
     let sunrise = new Date(data.sys.sunrise * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
     let sunset = new Date(data.sys.sunset * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
     document.getElementById("sunrise").textContent = sunrise;
@@ -42,51 +133,39 @@ function getVisibilityDescription(visibility) {
     if (visibility >= 1000) return "Fort brouillard";
     return "Très faible visibilité";
 }
-function getWeatherEmoji(main){
-  switch(main.toLowerCase()){
-    case "clear": return "☀️";
-    case "clouds": return "☁️";
-    case "rain": return "🌧️";
-    case "drizzle": return "🌦️";
-    case "thunderstorm": return "⛈️";
-    case "snow": return "❄️";
-    case "mist": return "🌫️";
-    default: return "🌍";
-  }
-}
+
 //fonction pour changer l'arriere plan selon le météo
 function backgroundDisplay(main){
-    let imageUrl = ""; // default background
+  let imageUrl = ""; // default background
 
-    switch(main.toLowerCase()){
-        case "clear":
-            imageUrl = "url('images/clear.jpg')";
-            break;
-        case "clouds":
-            imageUrl = "url('images/clouds.jpg')";
-            break;
-        case "rain":
-            imageUrl = "url('images/rain.jpg')";
-            break;
-        case "drizzle":
-            imageUrl = "url('images/drizzle.jpg')";
-            break;
-        case "thunderstorm":
-            imageUrl = "url('images/thunderstorm.jpg')";
-            break;
-        case "snow":
-            imageUrl = "url('images/snow.jpg')";
-            break;
-        case "mist":
-        case "fog":
-            imageUrl = "url('images/mist.jpg')";
-            break;
-        default:
-            imageUrl = "url('images/default.jpg')";
+  switch(main.toLowerCase()){
+    case "clear":
+      imageUrl = "url('images/clear.jpg')";
+      break;
+    case "clouds":
+      imageUrl = "url('images/clouds.jpg')";
+      break;
+    case "rain":
+      imageUrl = "url('images/rain.jpg')";
+      break;
+    case "drizzle":
+      imageUrl = "url('images/drizzle.jpg')";
+      break;
+    case "thunderstorm":
+      imageUrl = "url('images/thunderstorm.jpg')";
+      break;
+    case "snow":
+      imageUrl = "url('images/snow.jpg')";
+      break;
+    case "mist":
+    case "fog":
+      imageUrl = "url('images/mist.jpg')";
+      break;
+    default:
+      imageUrl = "url('images/default.jpg')";
     }
-
-    document.body.style.backgroundImage = imageUrl;
-    document.body.style.backgroundSize = "cover";
-    document.body.style.backgroundRepeat = "no-repeat";
-    document.body.style.backgroundPosition = "center";
+  document.body.style.backgroundImage = imageUrl;
+  document.body.style.backgroundSize = "cover";
+  document.body.style.backgroundRepeat = "no-repeat";
+  document.body.style.backgroundPosition = "center";
 }
