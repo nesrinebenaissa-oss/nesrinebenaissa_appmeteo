@@ -103,7 +103,10 @@ function fetchWeatherByCity(ville) {
 function fetchWeatherByLocation(lat, lon) {
     fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=a57cd3d5b0d27be07485abcb6ac09406&units=metric&lang=fr`)
         .then(res => res.json())
-        .then(data => displayWeather(data))
+        .then(data => {
+          displayWeather(data);
+          saveToHistory(data.name); 
+        })
         .catch(error => {
             console.error(error);
             alert("Erreur lors de la récupération de la météo.");
@@ -111,7 +114,7 @@ function fetchWeatherByLocation(lat, lon) {
 }
 function displayWeather(data) {
     document.getElementById("temperature").textContent = Math.round(data.main.temp) + "°C";
-    document.getElementById("weather-icon").innerHTML = `<img src="http://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png" alt="${data.weather[0].description}">`;
+    document.getElementById("weather-icon").innerHTML = getWeatherEmoji(data.weather[0].main);
     document.getElementById("nom-ville").textContent = data.name;
     document.getElementById("feels_like").textContent = " Ressentie : " + Math.round(data.main.feels_like) + "°C";
     document.getElementById("humidity").textContent =  Math.round(data.main.humidity) + "%";
@@ -125,6 +128,7 @@ function displayWeather(data) {
     // Use temp_min / temp_max from current weather (approximate)
     document.getElementById("temp-today").textContent =
         Math.round(data.main.temp_min) + "° / " + Math.round(data.main.temp_max) + "°";
+     backgroundDisplay(data.weather[0].main);
 }
 function getVisibilityDescription(visibility) {
     if (visibility >= 10000) return "Clair";
@@ -133,39 +137,53 @@ function getVisibilityDescription(visibility) {
     if (visibility >= 1000) return "Fort brouillard";
     return "Très faible visibilité";
 }
-
+// icone de la météo
+function getWeatherEmoji(main){ 
+  switch(main.toLowerCase()){
+    case "clear": return "☀️"; 
+    case "clouds": return "☁️"; 
+    case "rain": return "🌧️"; 
+    case "drizzle": return "🌦️"; 
+    case "thunderstorm": return "⛈️"; 
+    case "snow": return "❄️"; 
+    case "mist": return "🌫️"; 
+    default: return " "; 
+  } 
+}
 //fonction pour changer l'arriere plan selon le météo
 function backgroundDisplay(main){
   let imageUrl = ""; // default background
-
-  switch(main.toLowerCase()){
+  switch (main.toLowerCase()) {
     case "clear":
-      imageUrl = "url('images/clear.jpg')";
+      imageUrl = "url('https://wallpapercave.com/wp/wp6680526.jpg')";
       break;
     case "clouds":
-      imageUrl = "url('images/clouds.jpg')";
+      imageUrl = "url('https://www.publicdomainpictures.net/pictures/310000/velka/clouds-background-1566746796w5H.jpg')";
       break;
     case "rain":
-      imageUrl = "url('images/rain.jpg')";
+      imageUrl = "url('https://img.freepik.com/premium-photo/downpour-overlay-abstract-rain-storm_198067-401018.jpg')";
       break;
     case "drizzle":
-      imageUrl = "url('images/drizzle.jpg')";
+      imageUrl = "url('https://wallpapercave.com/wp/wp8260484.jpg')";
       break;
     case "thunderstorm":
-      imageUrl = "url('images/thunderstorm.jpg')";
+      imageUrl = "url('https://cdn.wallpapersafari.com/79/81/IbwhC9.jpg')";
       break;
     case "snow":
-      imageUrl = "url('images/snow.jpg')";
+      imageUrl = "url('https://wallpapercave.com/wp/uZno9e5.jpg')";
       break;
     case "mist":
     case "fog":
-      imageUrl = "url('images/mist.jpg')";
+      imageUrl = "url('https://wallpapercave.com/wp/wp10878796.jpg')";
       break;
     default:
-      imageUrl = "url('images/default.jpg')";
-    }
+      imageUrl = "";
+      break;
+  }
   document.body.style.backgroundImage = imageUrl;
-  document.body.style.backgroundSize = "cover";
-  document.body.style.backgroundRepeat = "no-repeat";
-  document.body.style.backgroundPosition = "center";
+  if (imageUrl !== "") {
+    document.body.classList.add("has-bg");
+  } else {
+    document.body.classList.remove("has-bg");
+  }
 }
