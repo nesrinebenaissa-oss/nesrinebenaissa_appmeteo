@@ -31,11 +31,9 @@
   <div id="erreurVille"></div>
   <!-- histrique de la recherche -->
   <div class="history-section">
-    <h3>Historique</h3>
     <ul id="history">
       <!-- JS ajoute les villes  -->
     </ul>
-  </div>
     <button id="clear-btn">clear history</button>
   </div>
 </aside>
@@ -46,6 +44,9 @@
       <p id="nom-ville">Ville</p>
       <p id="temp-today"> -- / -- </p>
       <p id="feels_like">Ressenti : -- °C</p>
+      <div id="forecast">
+        <!--JS ajoute les jours ici-->
+      </div>
       <div class="info_sup">
         <div class="box" id="humidity-box">
           <h4>💧 Humidité</h4>
@@ -60,7 +61,7 @@
           <p id="visibility">--</p>
         </div>
         <div class="box" id="pressure-box">
-          <h4>🌡️ pression</h4>
+          <h4>🧭 pression</h4>
           <p id="pressure">-- hPa</p>
         </div>
         <div class="box" id="sunrise-box">

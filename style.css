@@ -6,9 +6,6 @@ body{
   font-family: Arial, Helvetica, sans-serif;
   background:linear-gradient(180deg,rgb(72, 175, 253),rgb(158, 213, 250));
 }
-h3{
-  text-align: justify;
-}
 #search{
   background:none;
   border: none;
@@ -135,7 +132,27 @@ body.has-bg::before{
   z-index: -1;
   display: block;
 }
+#forecast{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ligne {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 250px;
+  padding: 8px 12px;
+  margin: 6px 0;
+  background-color: rgba(7, 100, 119, 0.45);
+  border-radius: 8px;
+}
 
+.ligne p {
+  margin: 0;
+  display: flex;
+  gap: 15px; /* espace entre date / icône / temp */
+}
 @media (max-width: 600px) {
   #search, #geolocation, #clear-btn {
     font-size: 0.9rem;

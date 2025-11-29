@@ -15,23 +15,23 @@ window.onload = () =>{
   loadHistory();
 };
 //multi-ville
-function deleteFromHistory(index){
+function deleteFromHistory(index){//supprimer une ville de l'historique
   let history = JSON.parse(localStorage.getItem("history")) || [];
   history.splice(index,1);//supprimer la ville par index
-  localStorage.setItem("history", JSON.stringify(history));
-  displayHistory();
+  localStorage.setItem("history", JSON.stringify(history));//met à jour le localStorage
+  displayHistory();//réaffiche la liste
 }
-function displayHistory(){
+function displayHistory(){//afficher l'historique des villes
   let history = JSON.parse(localStorage.getItem("history")) || [];
-  let histroyList = document.getElementById("history");
-  histroyList.innerHTML="";
+  let historyList = document.getElementById("history");
+  historyList.innerHTML="";//Effacer l'affichage actuel
   history.forEach((ville, index) => {
-    let li = document.createElement("li");
+    let li = document.createElement("li");//element <li>
     li.className = "history-item";//pour manipuler en css
-    let villebtn = document.createElement("span");
+    let villebtn = document.createElement("span");//nom du ville cliquable
     villebtn.className = "ville_historique"
     villebtn.textContent = ville;
-    villebtn.addEventListener("click", () =>{
+    villebtn.addEventListener("click", () =>{// Quand on clique → relance la météo de cette ville
       fetchWeatherByCity(ville);
     });
     let supprimerbtn = document.createElement("button");
@@ -41,9 +41,9 @@ function displayHistory(){
       e.stopPropagation();//eviter de supprimer la ville par clickant sur le nom de la ville
       deleteFromHistory(index);
     });
-    li.appendChild(villebtn);
+    li.appendChild(villebtn);//ajout des elements dans <li>
     li.appendChild(supprimerbtn);
-    histroyList.appendChild(li);
+    historyList.appendChild(li);//ajout dans la liste
   });
 }
 //sauvegarder dans l'historique
@@ -56,20 +56,20 @@ function saveToHistory(ville){
     displayHistory();
   }
 }
-function loadHistory() {
+function loadHistory() {//charger l'historique
     displayHistory();
 }
 //bouton pour effacer l'historique
 btnClear.addEventListener("click", () => {
-  localStorage.removeItem("history");
-  displayHistory();
+  localStorage.removeItem("history");//effacer du localStorage 
+  displayHistory();//reaficher l'histrorique
 });
 
 //recherche en utilisant la  geolocalisation
 btnLocation.addEventListener("click", () => {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
-            (position) => {
+            (position) => {//recuperation latitude / longitude
                 let lat = position.coords.latitude;
                 let lon = position.coords.longitude;
                 fetchWeatherByLocation(lat, lon);
@@ -91,8 +91,13 @@ function fetchWeatherByCity(ville) {
             return res.json();
         })
         .then(data => {
-          displayWeather(data);
+          displayWeather(data);//afficher météo du jour
           saveToHistory(data.name);//sauvegarder dans l'historique
+          //récupération du forecast 5 jours
+          fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(ville)}&appid=a57cd3d5b0d27be07485abcb6ac09406&units=metric&lang=fr`)
+            .then(res => res.json())
+            .then(forecastData => displayForecast(forecastData))
+            .catch(err => console.error("Erreur forecast:", err));
         })
         .catch(error => {
             console.error(error);
@@ -106,13 +111,18 @@ function fetchWeatherByLocation(lat, lon) {
         .then(data => {
           displayWeather(data);
           saveToHistory(data.name); 
+         // Fetch 5-day forecast for the same city
+        fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=a57cd3d5b0d27be07485abcb6ac09406&units=metric&lang=fr`)
+          .then(res => res.json())
+          .then(forecastData => displayForecast(forecastData))
+          .catch(err => console.error("Erreur forecast:", err));
         })
         .catch(error => {
             console.error(error);
             alert("Erreur lors de la récupération de la météo.");
         });
 }
-function displayWeather(data) {
+function displayWeather(data) {//affichage du météo actuelle
     document.getElementById("temperature").textContent = Math.round(data.main.temp) + "°C";
     document.getElementById("weather-icon").innerHTML = getWeatherEmoji(data.weather[0].main);
     document.getElementById("nom-ville").textContent = data.name;
@@ -120,7 +130,7 @@ function displayWeather(data) {
     document.getElementById("humidity").textContent =  Math.round(data.main.humidity) + "%";
     document.getElementById("vent").textContent = Math.round(data.wind.speed) + " m/s";
     document.getElementById("pressure").textContent =  data.main.pressure + " hPa";
-    let sunrise = new Date(data.sys.sunrise * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    let sunrise = new Date(data.sys.sunrise * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});//convertion en heure locale
     let sunset = new Date(data.sys.sunset * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
     document.getElementById("sunrise").textContent = sunrise;
     document.getElementById("sunset").textContent = sunset;
@@ -128,9 +138,9 @@ function displayWeather(data) {
     // Use temp_min / temp_max from current weather (approximate)
     document.getElementById("temp-today").textContent =
         Math.round(data.main.temp_min) + "° / " + Math.round(data.main.temp_max) + "°";
-     backgroundDisplay(data.weather[0].main);
+     backgroundDisplay(data.weather[0].main);//changer l'arrier-plan selon météo
 }
-function getVisibilityDescription(visibility) {
+function getVisibilityDescription(visibility) {//pour decrire la visibilité
     if (visibility >= 10000) return "Clair";
     if (visibility >= 4000) return "Léger brouillard";
     if (visibility >= 2000) return "Brouillard";
@@ -186,4 +196,38 @@ function backgroundDisplay(main){
   } else {
     document.body.classList.remove("has-bg");
   }
+}
+function getDailyForecast(forecastData){//extraire 5 jours unique à partir du forecast
+  const daily = {}; //creer un objet vide pour stocker forecast pour chaque jour une seule fois
+  forecastData.list.forEach(item =>{
+    const date = item.dt_txt.split(" ")[0];// pour obtenir la date du jour "YYYY-MM-DD"
+    if(!daily[date]){
+      daily[date]={
+        date: date,
+        temp_min: item.main.temp_min,
+        temp_max: item.main.temp_max,
+        weather: item.weather[0]
+      };
+    }else{
+      daily[date].temp_min = Math.min(daily[date].temp_min, item.main.temp_min);
+      daily[date].temp_max = Math.max(daily[date].temp_max, item.main.temp_max);
+    }
+  });
+  return Object.values(daily).slice(0,5); //5 premier jour reponce exemple pour chaque jour{ temp_min: 10, temp_max: 18, weather: { main: "Clouds", icon: "04d" } },
+}
+function displayForecast(forecast){//affichage des 5 jours de prévision
+  const contenaire= document.getElementById("forecast");
+  contenaire.innerHTML="";
+  const daily=getDailyForecast(forecast);
+  daily.forEach(day =>{
+    const date=new Date(day.date).toLocaleDateString('fr-Fr',{weekday:'short',day:'numeric',month:'short'});
+    const tempMin = Math.round(day.temp_min);
+    const tempMax = Math.round(day.temp_max);
+    const icon = getWeatherEmoji(day.weather.main);
+    const ligne = document.createElement("div");//conteneur d'un jour
+    ligne.className = "ligne";
+    //structure de la ligne
+    ligne.innerHTML = `<p>${date} <strong>${icon}</strong> <strong>${tempMax}°/${tempMin}°</strong></p>`;
+    contenaire.appendChild(ligne);
+  });
 }
